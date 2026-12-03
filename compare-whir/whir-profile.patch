@@ -1,0 +1,198 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 68debc7..a66e4df 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -70,6 +71,7 @@ debug = "line-tables-only"
+ lto = "fat"
+ 
+ [features]
++verify-profile = []
+ default = ["parallel"]
+ # Verifier panics instead of returning errors. Useful for debuging.
+ verifier_panics = []
+diff --git a/src/lib.rs b/src/lib.rs
+index 4c1a5c3..2f19d25 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -41,3 +41,6 @@ mod tests {
+         });
+     }
+ }
++
++#[cfg(feature = "verify-profile")]
++pub mod verify_profile;
+diff --git a/src/protocols/irs_commit.rs b/src/protocols/irs_commit.rs
+index 5f4c985..9dc1a5b 100644
+--- a/src/protocols/irs_commit.rs
++++ b/src/protocols/irs_commit.rs
+@@ -585,12 +585,16 @@ impl<M: Embedding> Config<M> {
+         u8: Decoding<[T::U]>,
+     {
+         // Get in-domain openings
++        #[cfg(feature = "verify-profile")]
++        let query_profile = crate::verify_profile::Span::other();
+         let indices = challenge_indices(
+             transcript,
+             self.codeword_length,
+             self.in_domain_samples,
+             self.deduplicate_in_domain,
+         );
++        #[cfg(feature = "verify-profile")]
++        drop(query_profile);
+         let points = self.evaluation_points(&indices);
+         (indices, points)
+     }
+diff --git a/src/protocols/matrix_commit.rs b/src/protocols/matrix_commit.rs
+index 30927ba..9527199 100644
+--- a/src/protocols/matrix_commit.rs
++++ b/src/protocols/matrix_commit.rs
+@@ -282,6 +282,8 @@ impl<T: TypeInfo + Encodable + Send + Sync + Copy> Config<T> {
+         H: DuplexSpongeInterface,
+         Hash: ProverMessage<[H::U]>,
+     {
++        #[cfg(feature = "verify-profile")]
++        let _profile = crate::verify_profile::Span::merkle();
+         verify!(matrix.len() == self.num_cols * indices.len());
+ 
+         let engine = hash::ENGINES
+diff --git a/src/protocols/proof_of_work.rs b/src/protocols/proof_of_work.rs
+index ccdc3a6..6c4d75c 100644
+--- a/src/protocols/proof_of_work.rs
++++ b/src/protocols/proof_of_work.rs
+@@ -214,6 +214,8 @@ impl Config {
+         if self.threshold == u64::MAX {
+             return Ok(());
+         }
++        #[cfg(feature = "verify-profile")]
++        let _profile = crate::verify_profile::Span::other();
+         let engine = ENGINES.retrieve(self.hash_id);
+         verify!(engine.is_some());
+         let engine = engine.unwrap();
+diff --git a/src/transcript/mod.rs b/src/transcript/mod.rs
+index 310c17a..902a200 100644
+--- a/src/transcript/mod.rs
++++ b/src/transcript/mod.rs
+@@ -232,6 +232,11 @@ where
+             .expect("Failed to serialize hint");
+     }
+ 
++    /// Serialized bytes currently in the transcript and hint tapes.
++    pub fn proof_size(&self) -> usize {
++        self.inner.narg_string().len() + self.hints.len()
++    }
++
+     pub fn proof(self) -> Proof {
+         Proof {
+             narg_string: self.inner.narg_string().to_owned(),
+@@ -294,6 +299,8 @@ where
+     pub fn check_eof(self) -> VerificationResult<()> {
+         #[cfg(debug_assertions)]
+         assert_eq!(self.pattern, []);
++        #[cfg(feature = "verify-profile")]
++        let _profile = crate::verify_profile::Span::other();
+         verify!(self.inner.check_eof().is_ok());
+         verify!(self.hints.is_empty());
+         Ok(())
+@@ -306,6 +313,8 @@ where
+     {
+         #[cfg(debug_assertions)]
+         self.pop_pattern(&Interaction::ProverMessage(type_name::<T>().to_owned()));
++        #[cfg(feature = "verify-profile")]
++        let _profile = crate::verify_profile::Span::other();
+         self.inner.prover_message()
+     }
+ 
+@@ -324,6 +333,8 @@ where
+     {
+         #[cfg(debug_assertions)]
+         self.pop_pattern(&Interaction::Hint(type_name::<T>().to_owned()));
++        #[cfg(feature = "verify-profile")]
++        let _profile = crate::verify_profile::Span::other();
+         T::deserialize_from_narg(&mut self.hints)
+     }
+ 
+@@ -334,6 +345,8 @@ where
+     {
+         #[cfg(debug_assertions)]
+         self.pop_pattern(&Interaction::Hint(type_name::<T>().to_owned()));
++        #[cfg(feature = "verify-profile")]
++        let _profile = crate::verify_profile::Span::other();
+         T::deserialize_compressed(&mut self.hints).map_err(|_| VerificationError)
+     }
+ 
+@@ -373,6 +386,8 @@ where
+     {
+         #[cfg(debug_assertions)]
+         self.pop_pattern(&Interaction::VerifierMessage(type_name::<T>().to_owned()));
++        #[cfg(feature = "verify-profile")]
++        let _profile = crate::verify_profile::Span::other();
+         self.inner.verifier_message()
+     }
+ }
+diff --git a/src/verify_profile.rs b/src/verify_profile.rs
+new file mode 100644
+index 0000000..d6a5f6a
+--- /dev/null
++++ b/src/verify_profile.rs
+@@ -0,0 +1,61 @@
++//! Optional timing brackets for the paired verifier benchmark.
++use std::{
++    cell::Cell,
++    time::{Duration, Instant},
++};
++
++#[derive(Clone, Copy, Default)]
++struct State {
++    depth: usize,
++    active: bool,
++    totals: [Duration; 2],
++}
++
++thread_local! { static STATE: Cell<State> = const { Cell::new(State {
++    depth: 0, active: false, totals: [Duration::ZERO; 2],
++}) }; }
++
++pub fn start() {
++    STATE.set(State {
++        active: true,
++        ..State::default()
++    });
++}
++pub fn finish() -> [Duration; 2] {
++    let state = STATE.replace(State::default());
++    assert_eq!(state.depth, 0);
++    state.totals
++}
++
++// Nested decode/FS calls (e.g. sibling hints) stay with the outer category.
++pub struct Span(Option<(usize, Option<Instant>)>);
++impl Span {
++    pub fn merkle() -> Self {
++        Self::enter(0)
++    }
++    pub fn other() -> Self {
++        Self::enter(1)
++    }
++    fn enter(index: usize) -> Self {
++        let mut state = STATE.get();
++        if !state.active {
++            return Self(None);
++        }
++        let time = (state.depth == 0).then(Instant::now);
++        state.depth += 1;
++        STATE.set(state);
++        Self(Some((index, time)))
++    }
++}
++impl Drop for Span {
++    fn drop(&mut self) {
++        if let Some((index, time)) = self.0 {
++            let mut state = STATE.get();
++            state.depth -= 1;
++            if let Some(t) = time {
++                state.totals[index] += t.elapsed();
++            }
++            STATE.set(state);
++        }
++    }
++}

@@ -1,0 +1,2 @@
+proofs,verify_samples,commit_bytes,proof_bytes,total_bytes,commit_ms,open_ms,prover_ms,serialize_ms,verify_ms,verify_p95_ms,peak_rss_kib
+3,90,56.0,233624.0,233680.0,20329.335188,92471.406444,112719.66466,0.38214,1.722992,1.741382,24822688.0

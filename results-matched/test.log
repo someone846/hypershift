@@ -1,0 +1,23 @@
+   Compiling hypershift v0.1.0 (/home/jyh/qabase/hypershift)
+    Finished `release` profile [optimized] target(s) in 3.41s
+     Running unittests src/lib.rs (hypershift/target/release/deps/hypershift-3c3fa3f0ef82bf4a)
+
+running 3 tests
+test tests::field_and_simd ... ok
+test tests::grouped_openings_with_duplicates ... ok
+test tests::complete_reference_and_tampering ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.89s
+
+     Running unittests src/main.rs (hypershift/target/release/deps/hypershift-64a7ccc84d8e7e1e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hypershift
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

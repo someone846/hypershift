@@ -1,0 +1,10 @@
+83bc41744c994aa182c547d43c73ce3d1f76d04d
+ M Cargo.lock
+ M Cargo.toml
+ M src/transcript/mod.rs
+?? src/bin/pcs_compare.rs
+?? src/bin/pcs_same_field.rs
+ Cargo.lock            | 64 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ Cargo.toml            |  1 +
+ src/transcript/mod.rs |  5 ++++
+ 3 files changed, 70 insertions(+)

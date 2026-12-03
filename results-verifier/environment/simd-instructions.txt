@@ -1,0 +1,16 @@
+   96226:	62 f2 7d 41 90 44 07 	vpgatherdd 0x3c(%rdi,%zmm16,1),%zmm0{%k1}
+   96236:	62 f2 7d 41 90 4c 07 	vpgatherdd 0x38(%rdi,%zmm16,1),%zmm1{%k1}
+   96246:	62 f2 7d 41 90 14 07 	vpgatherdd (%rdi,%zmm16,1),%zmm2{%k1}
+   96255:	62 f2 7d 41 90 5c 07 	vpgatherdd 0x4(%rdi,%zmm16,1),%zmm3{%k1}
+   96265:	62 f2 7d 41 90 64 07 	vpgatherdd 0x8(%rdi,%zmm16,1),%zmm4{%k1}
+   96275:	62 f2 7d 41 90 6c 07 	vpgatherdd 0xc(%rdi,%zmm16,1),%zmm5{%k1}
+   96285:	62 f2 7d 41 90 74 07 	vpgatherdd 0x10(%rdi,%zmm16,1),%zmm6{%k1}
+   96295:	62 f2 7d 41 90 7c 07 	vpgatherdd 0x14(%rdi,%zmm16,1),%zmm7{%k1}
+   962a6:	62 72 7d 41 90 44 07 	vpgatherdd 0x18(%rdi,%zmm16,1),%zmm8{%k1}
+   962b7:	62 72 7d 41 90 4c 07 	vpgatherdd 0x1c(%rdi,%zmm16,1),%zmm9{%k1}
+   962c8:	62 72 7d 41 90 54 07 	vpgatherdd 0x20(%rdi,%zmm16,1),%zmm10{%k1}
+   962d9:	62 72 7d 41 90 5c 07 	vpgatherdd 0x24(%rdi,%zmm16,1),%zmm11{%k1}
+   962ea:	62 72 7d 41 90 64 07 	vpgatherdd 0x28(%rdi,%zmm16,1),%zmm12{%k1}
+   962fb:	62 72 7d 41 90 6c 07 	vpgatherdd 0x2c(%rdi,%zmm16,1),%zmm13{%k1}
+   9630c:	62 72 7d 41 90 74 07 	vpgatherdd 0x30(%rdi,%zmm16,1),%zmm14{%k1}
+   9631d:	62 72 7d 41 90 7c 07 	vpgatherdd 0x34(%rdi,%zmm16,1),%zmm15{%k1}

@@ -1,0 +1,18 @@
+ M Cargo.lock
+ M Cargo.toml
+ M src/lib.rs
+ M src/protocols/irs_commit.rs
+ M src/protocols/matrix_commit.rs
+ M src/protocols/proof_of_work.rs
+ M src/transcript/mod.rs
+?? src/bin/pcs_compare.rs
+?? src/bin/pcs_same_field.rs
+?? src/verify_profile.rs
+ Cargo.lock                     | 64 ++++++++++++++++++++++++++++++++++++++++++
+ Cargo.toml                     |  2 ++
+ src/lib.rs                     |  3 ++
+ src/protocols/irs_commit.rs    |  4 +++
+ src/protocols/matrix_commit.rs |  2 ++
+ src/protocols/proof_of_work.rs |  2 ++
+ src/transcript/mod.rs          | 15 ++++++++++
+ 7 files changed, 92 insertions(+)
